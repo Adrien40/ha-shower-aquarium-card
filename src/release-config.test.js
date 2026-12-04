@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 import { resolve, dirname, join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CARD_VERSION, REPOSITORY_URL } from "./version.js";
-import { extractReleaseNotes } from "../scripts/release-notes.mjs";
+import { extractReleaseNotes, formatBilingualReleaseNotes } from "../scripts/release-notes.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(join(root, path), "utf8");
@@ -148,10 +148,27 @@ describe("extractReleaseNotes()", () => {
 describe("scripts/release-notes.mjs on the command line", () => {
   const run = (...args) => spawnSync(process.execPath, [join(root, "scripts/release-notes.mjs"), ...args], { encoding: "utf8" });
 
-  it("prints the notes of the current version", () => {
+  it("strips decorative separator lines from extracted notes", () => {
+    const sample = "## [2.0.0]\n\n\u{1F420}\u{1F420}\u{1F420}\n\n- Clean.\n\n\u{1F420}\u{1F420}\u{1F420}\n";
+    expect(extractReleaseNotes(sample, "2.0.0")).toBe("- Clean.");
+  });
+
+  it("combines English and collapsible French notes when both exist", () => {
+    expect(formatBilingualReleaseNotes("EN body", null)).toBe("EN body");
+    const combined = formatBilingualReleaseNotes("EN body", "FR body");
+    expect(combined).toContain("EN body");
+    expect(combined).toContain("<details>");
+    expect(combined).toContain("FR body");
+  });
+
+  it("prints the bilingual notes of the current version", () => {
     const result = run(CARD_VERSION);
     expect(result.status).toBe(0);
-    expect(result.stdout.trim()).toBe(extractReleaseNotes(read("CHANGELOG.md"), CARD_VERSION));
+    const expected = formatBilingualReleaseNotes(
+      extractReleaseNotes(read("CHANGELOG.md"), CARD_VERSION),
+      extractReleaseNotes(read("CHANGELOG.fr.md"), CARD_VERSION),
+    );
+    expect(result.stdout.trim()).toBe(expected);
   });
 
   it("fails with a clear message for an unknown version", () => {
