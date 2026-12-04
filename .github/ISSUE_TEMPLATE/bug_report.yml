@@ -27,6 +27,7 @@ body:
     attributes:
       label: Installation method
       options:
+        - Marketplace
         - HACS
         - Manual
     validations:
