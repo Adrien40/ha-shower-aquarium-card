@@ -2,6 +2,7 @@
 
 # Shower Aquarium Card for Home Assistant 🐠
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-00BCD4.svg)](https://github.com/hacs/integration)
+[![CodeQL](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/codeql.yaml/badge.svg)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/codeql.yaml)
 [![GitHub Release](https://img.shields.io/github/v/release/Adrien40/ha-shower-aquarium-card)](https://github.com/Adrien40/ha-shower-aquarium-card/releases)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/Adrien40/ha-shower-aquarium-card/blob/main/LICENSE)
 [![Tests](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/tests.yaml/badge.svg?branch=main)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/tests.yaml)
