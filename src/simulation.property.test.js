@@ -89,7 +89,7 @@ describe("the whole card, under random configurations and random data", () => {
       }),
       { numRuns: 60 }
     );
-  }, 30_000);
+  }, 60_000);
 
   it("the tank state always agrees with the readings: dead animals stay dead until the data recovers", async () => {
     await fc.assert(
@@ -111,7 +111,7 @@ describe("the whole card, under random configurations and random data", () => {
       }),
       { numRuns: 40 }
     );
-  }, 30_000);
+  }, 60_000);
 
   it("a card with any valid-looking configuration renders on the first try", async () => {
     await fc.assert(
@@ -127,5 +127,5 @@ describe("the whole card, under random configurations and random data", () => {
       }),
       { numRuns: 60 }
     );
-  }, 30_000);
+  }, 60_000);
 });

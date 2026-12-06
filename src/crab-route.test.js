@@ -223,16 +223,20 @@ describe("stepCrab()", () => {
     const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     let minS = Infinity;
     let maxS = -Infinity;
+    let minHide = Infinity;
+    let maxHide = -Infinity;
     for (let i = 0; i < 60000; i++) {
       stepCrab(c, frame({ nowMs: now }), rand);
       now += 16.66;
       minS = Math.min(minS, c.s);
       maxS = Math.max(maxS, c.s);
-      expect(c.s).toBeGreaterThanOrEqual(0);
-      expect(c.s).toBeLessThanOrEqual(CRAB_ROUTE_LENGTH);
-      expect(c.hide).toBeGreaterThanOrEqual(0);
-      expect(c.hide).toBeLessThanOrEqual(1);
+      minHide = Math.min(minHide, c.hide);
+      maxHide = Math.max(maxHide, c.hide);
     }
+    expect(minS).toBeGreaterThanOrEqual(0);
+    expect(maxS).toBeLessThanOrEqual(CRAB_ROUTE_LENGTH);
+    expect(minHide).toBeGreaterThanOrEqual(0);
+    expect(maxHide).toBeLessThanOrEqual(1);
     expect(minS).toBeLessThan(CRAB_STOPS[1]);
     expect(maxS).toBeGreaterThan(CRAB_STOPS[CRAB_STOPS.length - 2]);
   });

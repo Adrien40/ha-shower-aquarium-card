@@ -7,6 +7,8 @@ import { defineConfig } from "vitest/config";
 // little between tool versions.
 export default defineConfig({
   test: {
+    // Give happy-dom + V8 coverage + parallel visual tests headroom on CI runners.
+    testTimeout: 15_000,
     include: ["src/**/*.test.js", "visual/**/*.test.js"],
     coverage: {
       provider: "v8",
