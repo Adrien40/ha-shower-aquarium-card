@@ -521,5 +521,20 @@ describe("card-editor.js sections", () => {
     expect(editorFields([plain, section]).map((f) => f.name)).toEqual(["a", "b", "c"]);
     expect(editorFields([])).toEqual([]);
   });
+
+  it("wires computeLabel/computeHelper on panel forms, strips empty values, and handles summary edge cases", async () => {
+    const el = await mountEditor({ show_cost: true });
+    const panelForm = el.shadowRoot.querySelector("ha-expansion-panel ha-form");
+    expect(panelForm.computeLabel({ name: "fish_count" })).toBe(frTranslations.field_fish_count);
+    expect(panelForm.computeHelper({ name: "fish_count" })).toBe(frTranslations.helper_fish_count);
+
+    expect(el._minimizeConfig({ type: "custom:shower-aquarium-card", entity: "sensor.x", title: "", temperature_entity: undefined })).toEqual({
+      type: "custom:shower-aquarium-card",
+      entity: "sensor.x",
+    });
+
+    expect(el._sectionSummary("unknown_section", el._formData())).toBe("");
+    expect(el._sectionSummary("section_display", { animation_quality: "custom_q", creature_style: "custom_s" })).toBe("custom_q · custom_s");
+  });
 });
 
