@@ -1,6 +1,6 @@
 {
   "name": "ha-shower-aquarium-card",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Tooling for shower-aquarium-card.js: strict type-checking, unit, property and visual regression tests with enforced coverage, a linter, and the esbuild bundle that produces dist/shower-aquarium-card.js.",

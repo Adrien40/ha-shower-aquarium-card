@@ -182,6 +182,15 @@ export function editorFields(schema = CARD_EDITOR_SCHEMA) {
   return schema.flatMap((field) => (field.type === "expandable" ? editorFields(/** @type {EditorField[]} */ (field.schema)) : [field]));
 }
 
+// section name -> icon shown in the <ha-expansion-panel> header.
+/** @type {Record<string, string>} */
+export const SECTION_ICONS = {
+  section_aquarium: "mdi:fish",
+  section_limits: "mdi:thermometer-alert",
+  section_cost: "mdi:currency-eur",
+  section_display: "mdi:monitor-dashboard",
+};
+
 // section name -> translation key of its heading.
 /** @type {Record<string, string>} */
 export const SECTION_TITLE_KEYS = {
@@ -283,6 +292,47 @@ export const OPTION_LABEL_KEYS = {
 export class AquariumShowerCardEditor extends LitElement {
   static get styles() {
     return css`
+      :host {
+        display: block;
+      }
+      .editor-sections {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      ha-expansion-panel {
+        --expansion-panel-summary-padding: 0 12px;
+        --expansion-panel-content-padding: 12px;
+      }
+      .panel-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        min-width: 0;
+      }
+      .panel-header ha-icon {
+        color: var(--primary-color, #00bcd4);
+        --mdc-icon-size: 20px;
+        flex-shrink: 0;
+      }
+      .panel-titles {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .panel-name {
+        font-weight: 500;
+        color: var(--primary-text-color);
+      }
+      .panel-summary {
+        font-size: 0.82em;
+        color: var(--secondary-text-color);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       .card-version {
         text-align: right;
         font-size: 0.75em;
@@ -339,11 +389,72 @@ export class AquariumShowerCardEditor extends LitElement {
   }
 
   /**
+   * Strip keys whose value equals CONFIG_DEFAULTS so the dashboard YAML stays
+   * minimal (always keeping `type`, `entity`, and any unknown/HA keys such as
+   * `grid_options` or `visibility`).
+   *
+   * @param {RawConfig} config
+   * @returns {RawConfig}
+   */
+  _minimizeConfig(config) {
+    /** @type {RawConfig} */
+    const minimal = {};
+    const defaults = /** @type {RawConfig} */ (CONFIG_DEFAULTS);
+    for (const [key, value] of Object.entries(config)) {
+      if (key === "type" || key === "entity") {
+        minimal[key] = value;
+        continue;
+      }
+      if (value === undefined || value === "") {
+        continue;
+      }
+      if (key in defaults && value === defaults[key]) {
+        continue;
+      }
+      minimal[key] = value;
+    }
+    return minimal;
+  }
+
+  /**
+   * Short live summary shown under each expansion panel title (clock-weather-card style).
+   *
+   * @param {string} sectionName
+   * @param {RawConfig} data
+   * @returns {string}
+   */
+  _sectionSummary(sectionName, data) {
+    const lang = this._lang();
+    if (sectionName === "section_aquarium") {
+      return `${data.fish_count} · ${data.fish_speed_multiplier}x`;
+    }
+    if (sectionName === "section_limits") {
+      return `${data.survival_volume} L · ${data.comfort_temp_min}°C / ${data.temp_boiling_threshold}°C / ${data.temp_deadly_threshold}°C`;
+    }
+    if (sectionName === "section_cost") {
+      return data.show_cost
+        ? `${data.water_price_per_m3} €/m³ · ${data.energy_price_per_kwh} €/kWh`
+        : "OFF";
+    }
+    if (sectionName === "section_display") {
+      const qualityKey = OPTION_LABEL_KEYS.animation_quality[data.animation_quality];
+      const styleKey = OPTION_LABEL_KEYS.creature_style[data.creature_style];
+      const parts = [
+        qualityKey ? translate(lang, qualityKey) : data.animation_quality,
+        styleKey ? translate(lang, styleKey) : data.creature_style,
+      ];
+      return parts.filter(Boolean).join(" · ");
+    }
+    return "";
+  }
+
+  /**
    * @param {{ detail: { value: RawConfig } }} ev
    */
   _valueChanged(ev) {
     if (!this._config || !this.hass) return;
-    const newConfig = clampRangedOptions({ ...ev.detail.value });
+    const merged = clampRangedOptions({ ...this._config, ...ev.detail.value });
+    const newConfig = this._minimizeConfig(merged);
     this.dispatchEvent(
       new CustomEvent("config-changed", {
         detail: { config: newConfig },
@@ -399,15 +510,43 @@ export class AquariumShowerCardEditor extends LitElement {
 
   render() {
     if (!this.hass || !this._config) return html``;
+    const data = this._formData();
+    const fullSchema = this._schema();
+    const essentials = fullSchema.filter((f) => f.type !== "expandable");
+    const sections = fullSchema.filter((f) => f.type === "expandable");
+
     return html`
       <ha-form
         .hass=${this.hass}
-        .data=${this._formData()}
-        .schema=${this._schema()}
+        .data=${data}
+        .schema=${essentials}
         .computeLabel=${(/** @type {{ name: string }} */ s) => this._computeLabel(s)}
         .computeHelper=${(/** @type {{ name: string }} */ s) => this._computeHelper(s)}
         @value-changed=${this._valueChanged}
       ></ha-form>
+      <div class="editor-sections">
+        ${sections.map(
+          (section) => html`
+            <ha-expansion-panel outlined data-section=${section.name}>
+              <div slot="header" class="panel-header">
+                <ha-icon icon=${SECTION_ICONS[section.name] || "mdi:tune"}></ha-icon>
+                <div class="panel-titles">
+                  <div class="panel-name">${section.title}</div>
+                  <div class="panel-summary">${this._sectionSummary(section.name, data)}</div>
+                </div>
+              </div>
+              <ha-form
+                .hass=${this.hass}
+                .data=${data}
+                .schema=${section.schema}
+                .computeLabel=${(/** @type {{ name: string }} */ s) => this._computeLabel(s)}
+                .computeHelper=${(/** @type {{ name: string }} */ s) => this._computeHelper(s)}
+                @value-changed=${this._valueChanged}
+              ></ha-form>
+            </ha-expansion-panel>
+          `
+        )}
+      </div>
       <div class="card-version">Shower Aquarium Card v${CARD_VERSION}</div>
     `;
   }

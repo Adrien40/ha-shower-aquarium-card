@@ -138,11 +138,16 @@ describe("card-editor.js render()", () => {
     expect(footer.textContent).toBe(`Shower Aquarium Card v${CARD_VERSION}`);
   });
 
-  it("passes the whole CARD_EDITOR_SCHEMA to ha-form, sections included, in order", async () => {
+  it("passes essentials to the top ha-form and renders each section as an expansion panel in order", async () => {
     const el = await mountEditor();
-    const form = el.shadowRoot.querySelector("ha-form");
-    expect(form.schema.map((f) => f.name)).toEqual(CARD_EDITOR_SCHEMA.map((f) => f.name));
-    expect(editorFields(form.schema).map((f) => f.name)).toEqual(editorFields().map((f) => f.name));
+    const forms = [...el.shadowRoot.querySelectorAll("ha-form")];
+    const panels = [...el.shadowRoot.querySelectorAll("ha-expansion-panel")];
+    const essentials = CARD_EDITOR_SCHEMA.filter((f) => f.type !== "expandable");
+    const sectionSchemas = CARD_EDITOR_SCHEMA.filter((f) => f.type === "expandable");
+    expect(forms[0].schema.map((f) => f.name)).toEqual(essentials.map((f) => f.name));
+    expect(panels.map((p) => p.getAttribute("data-section"))).toEqual(sectionSchemas.map((s) => s.name));
+    const allRenderedFields = forms.flatMap((f) => editorFields(f.schema).map((x) => x.name));
+    expect(allRenderedFields).toEqual(editorFields().map((f) => f.name));
   });
 
   it("passes the current config to ha-form as data", async () => {
@@ -199,13 +204,13 @@ describe("card-editor.js shows the defaults of the card", () => {
     expect(el._config).not.toHaveProperty("theme");
   });
 
-  it("saves the defaults it showed once the user changes something", async () => {
+  it("keeps the saved YAML minimal by omitting unchanged defaults when the user changes something", async () => {
     const el = await mountEditor();
     const seen = [];
     el.addEventListener("config-changed", (e) => seen.push(e.detail.config));
     const form = el.shadowRoot.querySelector("ha-form");
     form.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...form.data, fish_count: 6 } } }));
-    expect(seen[0]).toMatchObject({ theme: "freshwater", animation_quality: "max", fish_count: 6 });
+    expect(seen[0]).toEqual({ entity: "sensor.shower_volume", fish_count: 6 });
   });
 });
 
@@ -483,10 +488,9 @@ describe("card-editor.js sections", () => {
   it.each([
     ["French", HASS_FR, frTranslations],
     ["English", HASS_EN, enTranslations],
-  ])("the headings sent to ha-form are in %s", async (_lang, hass, dictionary) => {
+  ])("the expansion panel headings are in %s", async (_lang, hass, dictionary) => {
     const el = await mountEditor({}, hass);
-    const form = el.shadowRoot.querySelector("ha-form");
-    const titles = form.schema.filter((f) => f.type === "expandable").map((f) => f.title);
+    const titles = [...el.shadowRoot.querySelectorAll("ha-expansion-panel .panel-name")].map((n) => n.textContent.trim());
     expect(titles).toEqual(sections.map((s) => dictionary[SECTION_TITLE_KEYS[s.name]]));
   });
 
@@ -508,7 +512,7 @@ describe("card-editor.js sections", () => {
     const spy = vi.fn();
     el.addEventListener("config-changed", spy);
     el._valueChanged({ detail: { value: { entity: "sensor.x", show_cost: false, fish_count: 7 } } });
-    expect(spy.mock.calls[0][0].detail.config).toEqual({ entity: "sensor.x", show_cost: false, fish_count: 7 });
+    expect(spy.mock.calls[0][0].detail.config).toEqual({ entity: "sensor.x", theme: "coldwater", fish_count: 7 });
   });
 
   it("editorFields() opens the sections and leaves plain fields alone", () => {
