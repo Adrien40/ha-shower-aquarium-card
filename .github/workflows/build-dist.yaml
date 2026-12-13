@@ -27,9 +27,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # Guard against an infinite loop: skip the run that this workflow's own
-    # commit would otherwise trigger.
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    # Skip the run for this workflow's own commit. The commit message must NOT
+    # contain "[skip ci]": GitHub would then also skip the Release workflow
+    # when that commit is tagged (a tag push uses the tagged commit's message).
+    if: "!startsWith(github.event.head_commit.message, 'chore: rebuild dist/')"
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -63,6 +64,18 @@ jobs:
           if git diff --cached --quiet; then
             echo "dist/ unchanged, nothing to commit."
           else
-            git commit -m "chore: rebuild dist/ [skip ci]"
-            git push
+            git commit -m "chore: rebuild dist/"
+            # main may have moved while this job was running (another push, a
+            # changelog commit...): rebase our dist/ commit on top of it and
+            # retry instead of failing with "fetch first".
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase origin "${GITHUB_REF_NAME}"
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                exit 0
+              fi
+              echo "Push rejected (attempt ${attempt}), retrying..."
+              sleep $((attempt * 3))
+            done
+            echo "::error::Could not push the rebuilt dist/ after 5 attempts."
+            exit 1
           fi

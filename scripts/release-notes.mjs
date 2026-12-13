@@ -6,8 +6,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// A line made only of symbols/emoji (the decorative separators around each
-// version block, horizontal rules): no letter, digit, underscore or space.
+// A line made only of symbols/emoji (horizontal rules, bare emoji separators):
+// no letter, digit, underscore or space. H1 emoji banners ("# <emoji>") are kept.
 const DECORATION = /^[^\p{L}\p{N}_\s]+$/u;
 const FRENCH_LABEL = "\u{1F1EB}\u{1F1F7} Version fran\u00e7aise";
 
