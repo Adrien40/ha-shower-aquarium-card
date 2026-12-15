@@ -5,12 +5,12 @@
 [![GitHub Release](https://img.shields.io/github/v/release/Adrien40/ha-shower-aquarium-card)](https://github.com/Adrien40/ha-shower-aquarium-card/releases)
 [![License: GPL v3](https://img.shields.io/badge/Licence-GPLv3-blue.svg)](https://github.com/Adrien40/ha-shower-aquarium-card/blob/main/LICENSE)
 
-[![Tests](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/tests.yaml/badge.svg?branch=main)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/tests.yaml)
-[![Lint](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/lint.yaml/badge.svg?branch=main)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/lint.yaml)
-[![Typing](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/typecheck.yaml/badge.svg?branch=main)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/typecheck.yaml)
-[![Build](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/build.yaml/badge.svg?branch=main)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/build.yaml)
-[![HACS](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/hacs.yaml/badge.svg?branch=main)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/hacs.yaml)
-[![CodeQL](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/codeql.yaml/badge.svg)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/codeql.yaml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Adrien40/ha-shower-aquarium-card/tests.yaml?branch=main&label=tests)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/tests.yaml)
+[![Lint](https://img.shields.io/github/actions/workflow/status/Adrien40/ha-shower-aquarium-card/lint.yaml?branch=main&label=lint)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/lint.yaml)
+[![Typing](https://img.shields.io/github/actions/workflow/status/Adrien40/ha-shower-aquarium-card/typecheck.yaml?branch=main&label=typing)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/typecheck.yaml)
+[![Build](https://img.shields.io/github/actions/workflow/status/Adrien40/ha-shower-aquarium-card/build.yaml?branch=main&label=build)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/build.yaml)
+[![HACS](https://img.shields.io/github/actions/workflow/status/Adrien40/ha-shower-aquarium-card/hacs.yaml?branch=main&label=hacs)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/hacs.yaml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/Adrien40/ha-shower-aquarium-card/codeql.yaml?branch=main&label=codeql)](https://github.com/Adrien40/ha-shower-aquarium-card/actions/workflows/codeql.yaml)
 
 Une **carte personnalisée Lovelace pour Home Assistant** qui transforme le suivi du volume de votre douche (pommeau Hydrao, capteur d'impulsion, compteur d'eau connecté) en un aquarium vivant et interactif. 🛡️
 
